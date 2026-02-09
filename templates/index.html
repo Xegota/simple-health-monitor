@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Health Monitor - Website Monitoring Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .container {
+            width: 98%;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .header-container h1 {
+            margin: 0;
+            padding: 0;
+            border-bottom: none;
+        }
+
+        .next-check-top {
+            font-size: 1em;
+            color: #007bff;
+            font-weight: 500;
+            background-color: #f8f9fa;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+
+        #services-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            #services-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .service-panel {
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            min-height: 150px;
+            border: 2px solid #007bff;
+        }
+
+        .service-panel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .service-panel.selected {
+            box-shadow: 0 0 0 2px #007bff;
+            border-width: 3px;
+        }
+
+        .service-name {
+            font-weight: bold;
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+
+        .service-url {
+            font-size: 0.9em;
+            color: #6c757d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 12px;
+        }
+
+        .service-status-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.online {
+            background-color: #28a745;
+        }
+
+        .status-indicator.warning {
+            background-color: #ffc107;
+        }
+
+        .status-indicator.offline {
+            background-color: #dc3545;
+        }
+
+        .status-text {
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .status-code {
+            font-size: 2.0em; /* 2.5em에서 축소 */
+            font-weight: bold;
+            padding: 10px 10px; /* 10px 20px에서 축소 */
+            border-radius: 8px; /* 8px에서 약간 줄임 */
+            color: white;
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+        }
+
+        .code-200 {
+            background-color: #28a745;
+        }
+
+        .code-error {
+            background-color: #dc3545;
+        }
+
+        .code-other {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        .code-db-error {
+            background-color: #dc3545;
+        }
+
+        .status-panel {
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-online {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+
+        .status-warning {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+        }
+
+        .status-offline {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+
+        .status-unknown {
+            background-color: #e2e3e5;
+            border-left: 5px solid #6c757d;
+        }
+
+        .status-info {
+            flex-grow: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .success-row {
+            border-left: 4px solid #28a745;
+        }
+
+        .warning-row {
+            border-left: 4px solid #ffc107;
+        }
+
+        .failure-row {
+            border-left: 4px solid #dc3545;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .config-info {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .flex-space-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-message {
+            padding: 10px;
+            margin-top: 10px;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            color: #721c24;
+            font-weight: bold;
+        }
+
+        .recovery-message {
+            padding: 10px;
+            margin-top: 10px;
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 4px;
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .service-details-section {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .response-time {
+            font-size: 1.1em;
+            margin-top: 10px;
+            display: block;
+        }
+
+        .service-alert {
+            margin-top: 5px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .service-alert.error-alert {
+            color: #dc3545;
+        }
+
+        .service-alert.recovery-alert {
+            color: #28a745;
+        }
+
+        /* 개발 환경 표시 헤더 스타일 */
+        .dev-indicator {
+            background-color: #17a2b8;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-left: 10px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-container">
+            <h1>Simple Health Monitor</h1>
+            <div id="next-check" class="next-check-top">다음 점검: 계산 중...</div>
+        </div>
+
+        <div class="config-info">
+            <div><strong>점검 주기:</strong> <span>{{ interval }}</span>초</div>
+            <div><strong>알림 임계값:</strong> <span>{{ threshold }}</span>회 연속 실패</div>
+        </div>
+
+        <div id="services-container">
+            <!-- JavaScript로 동적 생성됨 -->
+        </div>
+
+        <div id="service-details" class="service-details-section">
+            <div class="flex-space-between">
+                <h2>서비스 상세 내역: <span id="selected-service-name">로딩 중...</span></h2>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>시간</th>
+                        <th>상태 코드</th>
+                        <th>메시지</th>
+                        <th>응답 시간</th>
+                        <th>연속 실패</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <tr>
+                        <td colspan="5" style="text-align: center;">데이터 로딩 중...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // API 호출 간격을 백엔드 데이터 수집 주기와 맞춤 (15초)
+        const REFRESH_INTERVAL = 15000; // 15초마다 API 호출
+        let nextCheckTime = 0;
+        const FAILURE_THRESHOLD = {{ threshold }};
+        let selectedService = null;
+
+        // URL을 잘라주는 함수 추가
+        function getTruncatedUrl(url) {
+            // URL에서 도메인만 추출 (프로토콜 포함)
+            const domainMatch = url.match(/^https?:\/\/[^\/]*/);
+            if (domainMatch) {
+                return domainMatch[0] + '/'; // 도메인 + 슬래시만 반환
+            }
+            return url; // 매치가 안되면 원래 URL 반환
+        }
+
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                if (data.services) {
+                    createOrUpdateServicePanels(data.services, data.config.urls);
+
+                    if (!selectedService && Object.keys(data.services).length > 0) {
+                        selectedService = Object.keys(data.services)[0];
+                    }
+
+                    if (selectedService && data.history[selectedService]) {
+                        updateServiceDetails(selectedService, data.history[selectedService]);
+
+                        // 개선된 타이밍 계산
+                        const interval = data.config.interval;
+                        // 다음 체크까지 남은 시간 계산 (항상 양수가 되도록 보장)
+                        nextCheckTime = Math.max(1, interval - (Date.now() / 1000) % interval);
+                    }
+                }
+            } catch (error) {
+                console.error('상태 가져오기 오류:', error);
+                document.getElementById('selected-service-name').textContent = 'API 연결 오류';
+            }
+        }
+
+        function createOrUpdateServicePanels(services, urls) {
+            const container = document.getElementById('services-container');
+
+            if (container.children.length === 0) {
+                Object.entries(urls).forEach(([serviceName, url]) => {
+                    const panel = document.createElement('div');
+                    panel.id = `service-panel-${serviceName}`;
+                    panel.className = 'service-panel';
+                    panel.onclick = () => selectService(serviceName);
+
+                    panel.innerHTML = `
+                        <div class="service-name">${serviceName}</div>
+                        <div class="service-url">${getTruncatedUrl(url)}</div>
+                        <div class="service-status-info">
+                            <span class="status-indicator"></span>
+                            <span class="status-text"></span>
+                        </div>
+                        <div class="service-details">
+                            <span class="response-time"></span>
+                        </div>
+                        <div class="service-alert"></div>
+                        <div class="status-code"></div>
+                    `;
+
+                    container.appendChild(panel);
+                });
+            }
+
+            Object.entries(services).forEach(([serviceName, status]) => {
+                updateServicePanel(serviceName, status);
+            });
+        }
+
+        function updateServicePanel(serviceName, status) {
+            const panel = document.getElementById(`service-panel-${serviceName}`);
+            if (!panel) return;
+
+            const statusIndicator = panel.querySelector('.status-indicator');
+            const statusText = panel.querySelector('.status-text');
+            const responseTime = panel.querySelector('.response-time');
+            const statusCode = panel.querySelector('.status-code');
+            const alertBox = panel.querySelector('.service-alert');
+
+            if (status.success) {
+                panel.className = 'service-panel status-online';
+                statusIndicator.className = 'status-indicator online';
+                statusText.textContent = '온라인';
+            } else if (status.consecutive_failures >= FAILURE_THRESHOLD) {
+                panel.className = 'service-panel status-offline';
+                statusIndicator.className = 'status-indicator offline';
+                statusText.textContent = '다운';
+            } else {
+                panel.className = 'service-panel status-warning';
+                statusIndicator.className = 'status-indicator warning';
+                statusText.textContent = '경고';
+            }
+
+            responseTime.textContent = status.response_time;
+
+            // DB 오류 특별 처리
+            if (status.status_code === "DB 오류") {
+                statusCode.textContent = "DB ERR";
+                statusCode.className = 'status-code code-db-error';
+            } else {
+                statusCode.textContent = status.status_code === 0 ? 'ERR' : `HTTP ${status.status_code}`;
+                statusCode.className = status.status_code === 200 ? 'status-code code-200' :
+                                   status.status_code === 0 ? 'status-code code-error' :
+                                   'status-code code-other';
+            }
+
+            if (status.alert) {
+                if (status.alert.includes('복구')) {
+                    alertBox.textContent = status.alert;
+                    alertBox.className = 'service-alert recovery-alert';
+                } else {
+                    alertBox.textContent = status.alert;
+                    alertBox.className = 'service-alert error-alert';
+                }
+            } else {
+                alertBox.textContent = '';
+                alertBox.className = 'service-alert';
+            }
+
+            if (serviceName === selectedService) {
+                panel.classList.add('selected');
+            } else {
+                panel.classList.remove('selected');
+            }
+        }
+
+        function selectService(serviceName) {
+            selectedService = serviceName;
+
+            document.querySelectorAll('.service-panel').forEach(panel => {
+                panel.classList.remove('selected');
+            });
+
+            const selectedPanel = document.getElementById(`service-panel-${serviceName}`);
+            if (selectedPanel) {
+                selectedPanel.classList.add('selected');
+            }
+
+            document.getElementById('selected-service-name').textContent = serviceName;
+
+            fetchStatus();
+        }
+
+        function updateServiceDetails(serviceName, history) {
+            document.getElementById('selected-service-name').textContent = serviceName;
+            updateHistoryTable(history);
+        }
+
+        function updateHistoryTable(history) {
+            const historyBody = document.getElementById('history-body');
+            let tableHtml = '';
+
+            if (history && history.length > 0) {
+                // 최근 5개 항목으로 제한 (최신순 정렬 후 처음 5개만 선택)
+                history.slice().reverse().slice(0, 5).forEach(entry => {
+                    const rowClass = entry.success ? 'success-row' :
+                                    (entry.consecutive_failures >= FAILURE_THRESHOLD ? 'failure-row' : 'warning-row');
+
+                    // DB 오류 특별 처리
+                    let statusBadge;
+                    if (entry.status_code === "DB 오류") {
+                        statusBadge = `<span class="badge badge-danger">DB 오류</span>`;
+                    } else {
+                        statusBadge = entry.success ?
+                                        `<span class="badge badge-success">HTTP ${entry.status_code}</span>` :
+                                        (entry.consecutive_failures >= FAILURE_THRESHOLD ?
+                                         `<span class="badge badge-danger">${entry.status_code === 0 ? 'ERROR' : 'HTTP ' + entry.status_code}</span>` :
+                                         `<span class="badge badge-warning">${entry.status_code === 0 ? 'ERROR' : 'HTTP ' + entry.status_code}</span>`);
+                    }
+
+                    tableHtml += `
+                        <tr class="${rowClass}">
+                            <td>${entry.timestamp}</td>
+                            <td>${statusBadge}</td>
+                            <td>${entry.message}</td>
+                            <td>${entry.response_time}</td>
+                            <td>${entry.consecutive_failures}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                tableHtml = '<tr><td colspan="5" style="text-align: center;">데이터가 없습니다.</td></tr>';
+            }
+
+            historyBody.innerHTML = tableHtml;
+        }
+
+        // 카운트다운 타이머 함수 개선 - 음수 값 및 -0초 표시 문제 해결
+        function updateNextCheckCountdown() {
+            // 반올림하여 부동 소수점 이슈 방지
+            const roundedTime = Math.round(nextCheckTime);
+
+            if (roundedTime <= 0) {
+                // 타이머가 만료됨 - "곧" 또는 다른 적절한 메시지 표시
+                document.getElementById('next-check').textContent = `동기화중`;
+
+                // 선택사항: 여기서 갱신을 트리거할 수 있습니다
+                // fetchStatus();
+            } else {
+                // 정상 카운트다운 - 감소 및 표시
+                nextCheckTime -= 1;
+                document.getElementById('next-check').textContent = `${roundedTime}초 후`;
+            }
+        }
+
+        function init() {
+            fetchStatus(); // 초기 데이터 로드
+
+            // API 데이터는 15초마다 갱신 (백엔드 수집 주기와 동일)
+            setInterval(fetchStatus, REFRESH_INTERVAL);
+
+            // 카운트다운은 1초마다 갱신 (UI 업데이트용)
+            setInterval(updateNextCheckCountdown, 1000);
+        }
+
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
